@@ -111,6 +111,13 @@ mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 1px
 .d-head .who{color:var(--muted);margin-top:4px}
 .d-head .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .lbl{font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.quick>div{background:var(--accent);color:var(--on-accent);border-radius:14px;padding:10px 12px}
+.quick .lbl{color:inherit;opacity:.8}
+.quick .val{font-family:var(--f-display);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.quick .off{background:var(--bg);color:var(--muted)}
+.quick .hint{color:inherit}
+.sect{font-family:var(--f-display);font-size:1.05rem;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 .cost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .cost > div{background:var(--bg);border-radius:12px;padding:10px 12px;min-width:0}
 .cost .val{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
@@ -398,7 +405,8 @@ function hl(text, terms){
 function matches(v, terms){
   if(!terms.length) return true;
   const hay = norm([v.nome, v.azienda, v.vitigno, v.tipologia, v.note, v.calice ? 'calice' : ''].join(' '));
-  return terms.every(t => hay.includes(t));
+  const flat = hay.replace(/[^a-z0-9]+/g, '');
+  return terms.every(t => hay.includes(t) || (t.replace(/[^a-z0-9]+/g, '') && flat.includes(t.replace(/[^a-z0-9]+/g, ''))));
 }
 function passFilter(v){
   if(filter==='all') return true;
@@ -508,8 +516,11 @@ function openDetail(id, push = true){
       <div class="who">${esc([v.azienda, v.vitigno].filter(Boolean).join(' · ') || '—')}</div>
       <div class="tags">${tipoTag}${v.calice ? '<span class="tag">Anche al calice</span>' : ''}</div>
     </div></div>
+    <div class="quick">${v.calice ? `<div><div class="lbl">Calice</div><div class="val">${eur(v.prezzoCalice)}</div></div>` : '<div class="off"><div class="lbl">Calice</div><div class="val">—</div><div class="hint">non al calice</div></div>'}<div><div class="lbl">Bottiglia al tavolo</div><div class="val">${eur(v.prezzoTavolo)}</div></div><div><div class="lbl">Asporto</div><div class="val">${eur(v.prezzoAsporto)}</div></div></div>
+    ${v.note ? `<div class="notebox">${esc(v.note)}</div>` : ''}
     ${lows.length ? `<div class="lowbox"><b>▼ Sotto margine:</b> ${lows.map(x => `${x.label} ${eur(x.prezzo)} (minimo ${eur(x.min)})`).join(', ')}.</div>` : ''}
     ${probs.length ? `<div class="warnbox"><b>Segnalazione:</b> ${probs.map(esc).join(' ')}</div>` : ''}
+    <h3 class="sect">Costi e guadagni</h3>
     <div class="cost">
       <div><div class="lbl">Costo bottiglia</div><div class="val">${eur(v.costo)}</div><div class="hint">IVA esclusa</div></div>
       <div><div class="lbl">Con IVA</div><div class="val">${eur(o.costoIva)}</div><div class="hint">IVA ${PAR.iva}%</div></div>
@@ -518,7 +529,6 @@ function openDetail(id, push = true){
     ${calice}
     ${pcard('Asporto', v.prezzoAsporto, o.asporto, '', (o.sAspMin!=null ? `Fascia consigliata: <b>${eur(o.sAspMin)} – ${eur(o.sAspMax)}</b>` : '') + simTxt('prezzoAsporto'), o.rAsp)}
     ${pcard('Al tavolo', v.prezzoTavolo, o.tavolo, '', (o.sTavMin!=null ? `Fascia consigliata: <b>${eur(o.sTavMin)} – ${eur(o.sTavMax)}</b>` : '') + simTxt('prezzoTavolo'), o.rTav)}
-    ${v.note ? `<div class="lbl" style="margin:14px 0 6px">Note</div><div class="notebox">${esc(v.note)}</div>` : ''}
     <p class="hint">Guadagno = prezzo senza IVA meno il costo. Incidenza costo = quanto pesa il costo sul prezzo senza IVA.</p>
     <div class="actions">${canWrite ? `<button class="btn danger" type="button" id="d-del">Elimina</button><button class="btn" type="button" id="d-dup">Duplica</button><button class="btn primary grow" type="button" id="d-edit">Modifica</button>` : ''}<button class="btn${canWrite ? '' : ' grow'}" type="button" id="d-close">Chiudi</button></div>`;
   $('d-close').onclick = closeSheets;
